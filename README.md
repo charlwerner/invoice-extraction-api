@@ -2,7 +2,7 @@
 
 A FastAPI service that takes an invoice PDF and returns its contents as validated, typed JSON.
 
-> **Status:** work in progress. The upload checks, the PDF-to-text step and the extraction step work. The extraction step sends the PDF's text to Claude (Anthropic API), so the server needs the `ANTHROPIC_API_KEY` environment variable. There is no hosted version: every request is a paid API call, so you run it yourself with your own key.
+> **Status:** finished. The extraction step sends the PDF's text to Claude (Anthropic API), so the server needs the `ANTHROPIC_API_KEY` environment variable. There is no hosted version: every request is a paid API call, so you run it yourself with your own key.
 
 For what it does and why it is built this way, see the [write-up](WRITEUP.md).
 
