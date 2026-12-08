@@ -2,7 +2,25 @@
 
 A FastAPI service that takes an invoice PDF and returns its contents as validated, typed JSON.
 
-> **Status:** work in progress. The upload checks, the PDF-to-text step and the extraction step work. The extraction step sends the PDF's text to Claude (Anthropic API), so the server needs the `ANTHROPIC_API_KEY` environment variable. Not deployed yet.
+> **Status:** work in progress. The upload checks, the PDF-to-text step and the extraction step work. The extraction step sends the PDF's text to Claude (Anthropic API), so the server needs the `ANTHROPIC_API_KEY` environment variable. There is no hosted version: every request is a paid API call, so you run it yourself with your own key.
+
+## Run with Docker
+
+Build the image from the repo root:
+
+```
+docker build -t invoice-extraction-api .
+```
+
+Start a container, passing your own Anthropic API key in when it starts:
+
+```
+docker run --rm -e ANTHROPIC_API_KEY -p 127.0.0.1:8000:8000 invoice-extraction-api
+```
+
+`-e ANTHROPIC_API_KEY` copies the variable from your shell into the container, so set it in your shell first. The key is not stored in the image. `127.0.0.1` makes the container reachable from your own machine only.
+
+Then open http://127.0.0.1:8000/docs and upload a PDF to `POST /extract`.
 
 ## Endpoint
 
