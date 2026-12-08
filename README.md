@@ -2,7 +2,7 @@
 
 A FastAPI service that takes an invoice PDF and returns its contents as validated, typed JSON.
 
-> **Status:** work in progress. The upload checks and PDF-to-text step work. The extraction step is a stub: every valid PDF returns the same fixed sample invoice.
+> **Status:** work in progress. The upload checks, the PDF-to-text step and the extraction step work. The extraction step sends the PDF's text to Claude (Anthropic API), so the server needs the `ANTHROPIC_API_KEY` environment variable. Not deployed yet.
 
 ## Endpoint
 
@@ -48,11 +48,14 @@ Validation rules:
 
 ### Errors
 
-| problem                 | code | detail                    |
-|-------------------------|------|---------------------------|
-| no file attached        | 422  | FastAPI's default message |
-| file is not a PDF       | 415  | Only PDF files allowed    |
-| file is empty (0 bytes) | 400  | File is empty             |
-| file too big (> 2 MB)   | 413  | File is too large         |
-| file is not a valid PDF | 400  | File is not a valid PDF   |
-| valid PDF, no text      | 422  | PDF contains no text      |
+| problem                                   | code | detail                                                   |
+|-------------------------------------------|------|----------------------------------------------------------|
+| no file attached                          | 422  | FastAPI's default message                                |
+| file is not a PDF                         | 415  | Only PDF files allowed                                   |
+| file is empty (0 bytes)                   | 400  | File is empty                                            |
+| file too big (> 2 MB)                     | 413  | File is too large                                        |
+| file is not a valid PDF                   | 400  | File is not a valid PDF                                  |
+| valid PDF, no text                        | 422  | PDF contains no text                                     |
+| call to Claude fails                      | 502  | Extraction service unavailable                           |
+| Claude's reply fails the validation rules | 502  | Could not extract a valid invoice (totals may not match) |
+| Claude returns no invoice                 | 502  | Could not extract an invoice from this document          |

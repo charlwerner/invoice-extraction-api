@@ -1,38 +1,13 @@
 from collections.abc import Callable
 from typing import Annotated
 
+import anthropic
 from fastapi import Depends, FastAPI, HTTPException, UploadFile
+from pydantic import ValidationError
 
+from invoice_extraction_api.claude_extract import extract_invoice
 from invoice_extraction_api.models import Invoice
 from invoice_extraction_api.pdf_text import pdf_to_text
-
-
-def extract_invoice(text: str) -> Invoice:
-    return Invoice.model_validate(
-        {
-            "vendor_name": "Acme Supplies Ltd",
-            "invoice_number": "INV-1001",
-            "invoice_date": "2026-10-01",
-            "line_items": [
-                {
-                    "description": "Printer paper",
-                    "quantity": "10",
-                    "unit_price": "5.00",
-                    "amount": "50.00",
-                },
-                {
-                    "description": "Toner cartridge",
-                    "quantity": "2",
-                    "unit_price": "35.00",
-                    "amount": "70.00",
-                },
-            ],
-            "subtotal": "120.00",
-            "tax": "18.00",
-            "total": "138.00",
-            "currency": "ZAR",
-        }
-    )
 
 
 def get_extractor() -> Callable[[str], Invoice]:
@@ -62,4 +37,19 @@ async def extract(
         raise HTTPException(status_code=400, detail="File is not a valid PDF") from err
     if text.strip() == "":
         raise HTTPException(status_code=422, detail="PDF contains no text")
-    return extractor(text)
+
+    try:
+        return extractor(text)
+    except anthropic.AnthropicError as err:
+        raise HTTPException(
+            status_code=502, detail="Extraction service unavailable"
+        ) from err
+    except ValidationError as err:
+        raise HTTPException(
+            status_code=502,
+            detail="Could not extract a valid invoice (totals may not match)",
+        ) from err
+    except ValueError as err:
+        raise HTTPException(
+            status_code=502, detail="Could not extract an invoice from this document"
+        ) from err
